@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Employers Actually Want — Grad Skills Explorer (2026)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" defer></script>
+<style>
+  :root {
+    color-scheme: light;
+    --page:           #f9f9f7;
+    --surface:        #fcfcfb;
+    --ink:            #0b0b0b;
+    --ink-2:          #52514e;
+    --muted:          #898781;
+    --grid:           #e1e0d9;
+    --axis:           #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --accent:         #2a78d6;
+    --accent-deep:    #1c5cab;
+    --accent-wash:    rgba(42,120,214,0.10);
+    --good-text:      #006300;
+    --good:           #0ca30c;
+    --new-badge:      #4a3aa7;
+    --radar-fill:     rgba(42,120,214,0.18);
+    --shadow:         0 1px 3px rgba(11,11,11,0.06), 0 4px 14px rgba(11,11,11,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page:         #0d0d0d;
+      --surface:      #1a1a19;
+      --ink:          #ffffff;
+      --ink-2:        #c3c2b7;
+      --muted:        #898781;
+      --grid:         #2c2c2a;
+      --axis:         #383835;
+      --border:       rgba(255,255,255,0.10);
+      --accent:       #3987e5;
+      --accent-deep:  #86b6ef;
+      --accent-wash:  rgba(57,135,229,0.16);
+      --good-text:    #0ca30c;
+      --new-badge:    #9085e9;
+      --radar-fill:   rgba(57,135,229,0.22);
+      --shadow:       none;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 16px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Hero ---------- */
+  header.hero { padding: 48px 0 28px; }
+  .hero h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.5px; max-width: 720px; }
+  .hero h1 .hl { color: var(--accent); }
+  .hero p.sub { margin-top: 12px; color: var(--ink-2); max-width: 640px; font-size: 1.05rem; }
+  .statrow { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 26px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 18px; flex: 1 1 200px; min-width: 190px; box-shadow: var(--shadow);
+  }
+  .stat .big { font-size: 1.75rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .cap { font-size: 0.83rem; color: var(--ink-2); margin-top: 4px; }
+  .stat .src { font-size: 0.72rem; color: var(--muted); margin-top: 5px; }
+
+  /* ---------- Nav ---------- */
+  nav.tabs {
+    position: sticky; top: 0; z-index: 50; background: var(--page);
+    border-bottom: 1px solid var(--grid); margin-top: 26px;
+  }
+  nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; }
+  nav.tabs button {
+    appearance: none; border: none; background: none; cursor: pointer;
+    font: inherit; font-weight: 600; font-size: 0.93rem; color: var(--ink-2);
+    padding: 13px 16px 11px; border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  nav.tabs button:hover { color: var(--ink); }
+  nav.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  nav.tabs button .n {
+    display: inline-block; background: var(--accent-wash); color: var(--accent-deep);
+    border-radius: 999px; font-size: 0.72rem; padding: 1px 8px; margin-right: 6px; font-weight: 700;
+  }
+
+  main { padding: 30px 0 70px; }
+  section.panel { display: none; }
+  section.panel.active { display: block; animation: fadein .25s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none;} }
+
+  .panel h2 { font-size: 1.5rem; margin-bottom: 6px; letter-spacing: -0.3px; }
+  .panel > .lede { color: var(--ink-2); max-width: 640px; margin-bottom: 24px; }
+
+  /* ---------- Skill cards ---------- */
+  .cardgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .skillcard {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 18px 14px; cursor: pointer; box-shadow: var(--shadow);
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .skillcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .skillcard .icon { font-size: 1.6rem; }
+  .skillcard h3 { font-size: 1.06rem; margin-top: 8px; line-height: 1.3; }
+  .skillcard .formal { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .skillcard .tag { font-size: 0.88rem; color: var(--ink-2); margin-top: 8px; }
+  .skillcard .more { font-size: 0.82rem; color: var(--accent); font-weight: 600; margin-top: 10px; }
+  .badge-new {
+    display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.4px;
+    color: #fff; background: var(--new-badge); border-radius: 999px; padding: 2px 9px;
+    vertical-align: middle; margin-left: 8px;
+  }
+
+  /* ---------- Modal / detail ---------- */
+  .modal-back {
+    display: none; position: fixed; inset: 0; background: rgba(11,11,11,0.45);
+    z-index: 100; padding: 4vh 16px; overflow-y: auto;
+  }
+  .modal-back.open { display: block; }
+  .modal {
+    background: var(--surface); border-radius: 16px; max-width: 700px; margin: 0 auto;
+    padding: 28px 28px 24px; border: 1px solid var(--border); position: relative;
+  }
+  .modal .close {
+    position: absolute; top: 14px; right: 14px; border: none; background: var(--accent-wash);
+    color: var(--accent-deep); font-size: 1rem; font-weight: 700; width: 32px; height: 32px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .modal .icon { font-size: 2rem; }
+  .modal h3 { font-size: 1.35rem; margin-top: 6px; }
+  .modal .formal { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+  .modal .plainbox {
+    background: var(--accent-wash); border-radius: 10px; padding: 12px 16px; margin-top: 14px;
+    font-size: 0.97rem;
+  }
+  .modal h4 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin: 20px 0 8px; }
+  .modal ul { list-style: none; }
+  .modal ul li { padding: 5px 0 5px 24px; position: relative; font-size: 0.94rem; color: var(--ink-2); }
+  .modal ul li::before { content: "→"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    background: var(--page); border: 1px solid var(--grid); border-radius: 999px;
+    font-size: 0.8rem; padding: 4px 12px; color: var(--ink-2); font-weight: 600;
+  }
+  .modal .why-new {
+    margin-top: 18px; font-size: 0.85rem; color: var(--ink-2); border-left: 3px solid var(--new-badge);
+    padding: 6px 0 6px 12px;
+  }
+
+  /* ---------- Assessment ---------- */
+  .assess-layout { display: grid; grid-template-columns: 1fr 380px; gap: 26px; align-items: start; }
+  @media (max-width: 900px) { .assess-layout { grid-template-columns: 1fr; } .radar-side { position: static !important; } }
+  .rubric {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 18px; font-size: 0.85rem; color: var(--ink-2);
+  }
+  .rubric b { color: var(--ink); }
+  .rubric-grid { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin-top: 8px; }
+  .rubric-grid .k { font-weight: 700; color: var(--accent-deep); text-align: right; font-variant-numeric: tabular-nums; }
+  .raterow {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .raterow .rname { flex: 1 1 200px; font-weight: 600; font-size: 0.93rem; }
+  .raterow .rname .ricon { margin-right: 8px; }
+  .raterow .rname .rsub { display: block; font-weight: 400; font-size: 0.74rem; color: var(--muted); margin-left: 27px; }
+  .ratebtns { display: flex; gap: 5px; }
+  .ratebtns button {
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--grid); background: var(--page);
+    font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--ink-2); cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .ratebtns button:hover { border-color: var(--accent); color: var(--accent); }
+  .ratebtns button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .radar-side { position: sticky; top: 66px; }
+  .radar-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow);
+  }
+  .radar-card h3 { font-size: 1rem; margin-bottom: 2px; }
+  .radar-card .hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  .progressline { font-size: 0.82rem; color: var(--ink-2); margin-top: 10px; }
+  .progressline .bar { height: 6px; background: var(--grid); border-radius: 99px; margin-top: 5px; overflow: hidden; }
+  .progressline .fill { height: 100%; background: var(--accent); border-radius: 99px; width: 0%; transition: width .25s ease; }
+  .bigbtn {
+    display: inline-block; margin-top: 14px; background: var(--accent); color: #fff; border: none;
+    font: inherit; font-weight: 700; font-size: 0.95rem; padding: 11px 22px; border-radius: 10px; cursor: pointer;
+  }
+  .bigbtn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .bigbtn.ghost { background: none; color: var(--accent-deep); border: 1px solid var(--accent); }
+
+  /* ---------- Radar svg ---------- */
+  .radar-wrap { position: relative; }
+  svg.radar { width: 100%; height: auto; display: block; }
+  .radar-tip {
+    position: absolute; pointer-events: none; background: var(--ink); color: var(--page);
+    font-size: 0.78rem; padding: 6px 10px; border-radius: 8px; opacity: 0; transition: opacity .12s ease;
+    max-width: 220px; z-index: 5; line-height: 1.35;
+  }
+
+  /* ---------- Results ---------- */
+  .results-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 820px) { .results-layout { grid-template-columns: 1fr; } }
+  .rescard { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+  .rescard h3 { font-size: 1.02rem; margin-bottom: 12px; }
+  .strengthline { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); font-size: 0.93rem; }
+  .strengthline:last-child { border-bottom: none; }
+  .strengthline .v { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 26px; }
+  .strengthline.up .v { color: var(--good-text); }
+  .strengthline.down .v { color: var(--accent-deep); }
+  .growthtip { font-size: 0.84rem; color: var(--ink-2); margin: 2px 0 10px 36px; }
+  .growthtip b { color: var(--ink); }
+  .empty-note { color: var(--muted); font-size: 0.9rem; padding: 30px 0; text-align: center; }
+
+  /* ---------- Activity ---------- */
+  .stepcard {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .stepcard .stephead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .stepnum {
+    background: var(--accent); color: #fff; font-weight: 700; border-radius: 999px;
+    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .stepcard h3 { font-size: 1.05rem; flex: 1; }
+  .steptime { font-size: 0.8rem; font-weight: 700; color: var(--accent-deep); background: var(--accent-wash); border-radius: 999px; padding: 3px 12px; }
+  .stepcard .stepbody { margin-top: 10px; color: var(--ink-2); font-size: 0.94rem; }
+  .stepcard .stepbody ul { margin: 8px 0 0 20px; }
+  .stepcard .stepbody li { margin: 4px 0; }
+  .extemplate {
+    background: var(--page); border: 1px dashed var(--axis); border-radius: 10px;
+    padding: 12px 16px; margin-top: 10px; font-size: 0.9rem;
+  }
+  .extemplate .lab { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+  .timerbtn {
+    border: 1px solid var(--accent); background: none; color: var(--accent-deep); font: inherit;
+    font-weight: 700; font-size: 0.82rem; border-radius: 999px; padding: 4px 14px; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .timerbtn.running { background: var(--accent); color: #fff; }
+  details.facil { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+  details.facil summary { cursor: pointer; font-weight: 700; font-size: 0.95rem; color: var(--accent-deep); }
+  details.facil .inner { margin-top: 10px; font-size: 0.9rem; color: var(--ink-2); }
+  details.facil .inner p { margin: 8px 0; }
+
+  /* ---------- Tappable checklists in modal ---------- */
+  .modal ul.checklist li { cursor: pointer; border-radius: 8px; padding-left: 30px; transition: background .12s ease; }
+  .modal ul.checklist li:hover { background: var(--accent-wash); }
+  .modal ul.checklist li::before { content: "○"; color: var(--axis); font-weight: 700; left: 8px; }
+  .modal ul.checklist li.done { color: var(--ink); }
+  .modal ul.checklist li.done::before { content: "✓"; color: var(--good-text); }
+  .checkhint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .suggestbar {
+    margin-top: 18px; background: var(--accent-wash); border-radius: 10px; padding: 12px 16px;
+    font-size: 0.9rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .suggestbar b { font-variant-numeric: tabular-nums; }
+  .suggestbar button {
+    border: none; background: var(--accent); color: #fff; font: inherit; font-weight: 700;
+    font-size: 0.82rem; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+  }
+  .cardprog { font-size: 0.76rem; color: var(--good-text); font-weight: 600; margin-top: 6px; }
+
+  /* ---------- Name-that-skill game ---------- */
+  .gamewrap { max-width: 680px; }
+  .scorebar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .scorebar .pill {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 16px; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .scorebar .pill.streak { color: var(--accent-deep); }
+  .qcard {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 26px 26px 22px; box-shadow: var(--shadow);
+  }
+  .qcard .qnum { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+  .qcard .scenario { font-size: 1.12rem; line-height: 1.5; margin: 10px 0 18px; font-weight: 500; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 620px) { .opts { grid-template-columns: 1fr; } }
+  .opts button {
+    text-align: left; font: inherit; font-size: 0.92rem; font-weight: 600; color: var(--ink);
+    background: var(--page); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 12px 16px; cursor: pointer; transition: border-color .12s ease, transform .12s ease;
+  }
+  .opts button:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .opts button:disabled { cursor: default; }
+  .opts button.right { border-color: var(--good); background: rgba(12,163,12,0.10); }
+  .opts button.wrong { border-color: #d03b3b; background: rgba(208,59,59,0.08); }
+  .opts button.dim { opacity: 0.5; }
+  .qfeedback { margin-top: 16px; font-size: 0.92rem; color: var(--ink-2); display: none; }
+  .qfeedback.show { display: block; animation: fadein .2s ease; }
+  .qfeedback .verdict { font-weight: 700; font-size: 1rem; }
+  .qfeedback .verdict.ok { color: var(--good-text); }
+  .qfeedback .verdict.no { color: #d03b3b; }
+  .qfeedback .chips { margin-top: 8px; }
+  .qnext { margin-top: 16px; }
+  .gameover { text-align: center; padding: 10px 0 4px; }
+  .gameover .bigscore { font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .gameover p { color: var(--ink-2); margin: 10px auto 4px; max-width: 460px; font-size: 0.95rem; }
+
+  /* ---------- Class mode ---------- */
+  #class-btn { color: var(--good-text) !important; }
+  #class-btn.live::before { content: "● "; color: var(--good); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .cm-field { display: block; width: 100%; font: inherit; font-size: 1rem; padding: 10px 14px; margin-top: 8px;
+    border: 1px solid var(--grid); border-radius: 10px; background: var(--page); color: var(--ink); }
+  .cm-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-top: 16px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+  .roomcode { font-size: 3rem; font-weight: 800; letter-spacing: 0.35em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .handfab {
+    position: fixed; right: 20px; bottom: 20px; z-index: 90; display: none;
+    background: var(--accent); color: #fff; border: none; border-radius: 999px;
+    font: inherit; font-weight: 700; font-size: 0.95rem; padding: 14px 22px; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(11,11,11,0.25);
+  }
+  .handfab.show { display: block; }
+  .handbanner {
+    position: fixed; inset: 0; z-index: 200; display: none; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; background: var(--accent); color: #fff; padding: 30px;
+  }
+  .handbanner.show { display: flex; }
+  .handbanner .bighand { font-size: 5rem; }
+  .handbanner h2 { font-size: 1.6rem; margin: 14px 0 6px; }
+  .handbanner p { opacity: 0.9; max-width: 420px; }
+  .handbanner textarea { width: min(420px, 90%); font: inherit; border: none; border-radius: 10px; padding: 12px; margin-top: 16px; min-height: 70px; }
+  .handbanner .row { margin-top: 16px; display: flex; gap: 10px; }
+  .handbanner button { font: inherit; font-weight: 700; border: none; border-radius: 10px; padding: 12px 22px; cursor: pointer; }
+  .handbanner .send { background: #fff; color: var(--accent-deep); }
+  .handbanner .cancel { background: rgba(255,255,255,0.2); color: #fff; }
+  /* teacher dashboard */
+  .dashgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .dashgrid { grid-template-columns: 1fr; } }
+  .dashcard { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .dashcard h3 { font-size: 1rem; margin-bottom: 10px; }
+  .dashcard h3 .cnt { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+  table.board { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.board th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+  table.board td { padding: 6px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  table.board tr:first-child td { font-weight: 700; }
+  .handitem { display: flex; align-items: center; gap: 10px; background: var(--accent-wash); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.92rem; }
+  .handitem .q { color: var(--ink-2); font-size: 0.85rem; }
+  .handitem button { margin-left: auto; border: none; background: var(--surface); border-radius: 8px; font: inherit; font-size: 0.8rem; font-weight: 700; padding: 5px 12px; cursor: pointer; color: var(--good-text); }
+  .pollbar { margin: 6px 0; }
+  .pollbar .plabel { font-size: 0.85rem; display: flex; justify-content: space-between; }
+  .pollbar .ptrack { height: 10px; background: var(--grid); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .pollbar .pfill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
+  .dash-empty { color: var(--muted); font-size: 0.86rem; padding: 12px 0; }
+
+  footer { border-top: 1px solid var(--grid); padding: 26px 0 50px; font-size: 0.8rem; color: var(--muted); }
+  footer a { color: var(--accent-deep); }
+  footer p { margin: 4px 0; max-width: 760px; }
+
+  @media print {
+    nav.tabs, .hero .statrow, .bigbtn, .timerbtn, footer { display: none !important; }
+    section.panel { display: block !important; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>You're building more skills than you think.<br><span class="hl">Here's how to see them — and sell them.</span></h1>
+    <p class="sub">Every year of grad school builds skills that employers — inside <em>and</em> outside academia — are actively hiring for. This tool helps you name them in plain language, rate yourself honestly, and see your profile on a radar chart.</p>
+    <div class="statrow">
+      <div class="stat"><div class="big">39%</div><div class="cap">of workers' core job skills will change by 2030</div><div class="src">World Economic Forum, Future of Jobs 2025</div></div>
+      <div class="stat"><div class="big">7 in 10</div><div class="cap">employers call analytical thinking essential — the #1 skill worldwide</div><div class="src">World Economic Forum, Future of Jobs 2025</div></div>
+      <div class="stat"><div class="big">#1 growth</div><div class="cap">AI &amp; big data is the fastest-growing skill employers want by 2030</div><div class="src">World Economic Forum, Future of Jobs 2025</div></div>
+      <div class="stat"><div class="big">Show, don't list</div><div class="cap">"Employers want to see examples" — not just skill names on a CV</div><div class="src">NACE Job Outlook 2026</div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="active" data-tab="explore"><span class="n">1</span>Explore the skills</button>
+    <button data-tab="game"><span class="n">2</span>Name that skill 🎯</button>
+    <button data-tab="assess"><span class="n">3</span>Rate yourself</button>
+    <button data-tab="results"><span class="n">4</span>My radar</button>
+    <button data-tab="activity"><span class="n">5</span>Class activity</button>
+    <button id="class-btn" style="margin-left:auto">⬤ Class mode</button>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <section class="panel active" id="panel-explore">
+      <h2>Twelve skills employers are hiring for</h2>
+      <p class="lede">Ten come from the classic graduate-skills framework used by universities and research councils; two are new for the 2026 job market. Open a card and <b>tap every line you've actually done</b> — this isn't reading, it's an inventory. Your taps add up to a suggested rating for the next step. (Prefer to warm up first? Play <b>Name that skill</b> in tab 2.)</p>
+      <div class="cardgrid" id="cardgrid"></div>
+    </section>
+
+    <section class="panel" id="panel-game">
+      <h2>Name that skill 🎯</h2>
+      <p class="lede">Sixteen real grad-school moments. Your job: spot which employable skill is hiding in each one. Some moments show more than one skill — any fair answer counts. Play solo, or race a neighbor.</p>
+      <div id="game-area"></div>
+    </section>
+
+    <section class="panel" id="panel-assess">
+      <h2>Rate yourself — honestly</h2>
+      <p class="lede">For each skill, pick the number that fits <em>today</em>, not the you you'd like to be. Watch your radar take shape as you go. Nothing is saved or sent anywhere — this is just for you.</p>
+      <div class="assess-layout">
+        <div>
+          <div class="rubric">
+            <b>The scale</b> — "practice" means prep or rehearsal you'd need before demonstrating the skill:
+            <div class="rubric-grid">
+              <span class="k">0</span><span>I don't have this skill yet</span>
+              <span class="k">1</span><span>I can show it with lots of practice, or in only one situation</span>
+              <span class="k">2</span><span>I can show it with moderate practice, or in a few situations</span>
+              <span class="k">3</span><span>I can show it with some practice, or in many situations</span>
+              <span class="k">4</span><span>I can show it with just a little practice, or in most situations</span>
+              <span class="k">5</span><span>I can show it naturally, in any situation</span>
+            </div>
+          </div>
+          <div id="ratelist"></div>
+        </div>
+        <div class="radar-side">
+          <div class="radar-card">
+            <h3>Your skill radar</h3>
+            <div class="hint">Fills in live as you rate. Hover any point for details.</div>
+            <div class="radar-wrap" id="radar-live"></div>
+            <div class="progressline">
+              <span id="prog-text">0 of 12 rated</span>
+              <div class="bar"><div class="fill" id="prog-fill"></div></div>
+            </div>
+            <button class="bigbtn" id="see-results" disabled>See my results →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-results">
+      <h2>Your skill profile</h2>
+      <p class="lede" id="results-lede">Rate all twelve skills first, then come back — your radar and personalised suggestions will appear here.</p>
+      <div id="results-body"></div>
+    </section>
+
+    <section class="panel" id="panel-activity">
+      <h2>Sell Your Skills — a 35-minute workshop</h2>
+      <p class="lede">Employers say the #1 mistake is listing skills without evidence. This activity turns one grad-school experience into a line you could actually say in an interview. Timers are built in — click to start one.</p>
+      <div id="activity-steps"></div>
+      <details class="facil">
+        <summary>Instructor notes (click to open)</summary>
+        <div class="inner" id="facil-notes"></div>
+      </details>
+    </section>
+
+    <section class="panel" id="panel-teacher">
+      <h2>Teacher dashboard <span id="t-room" class="roomcode" style="font-size:1.6rem; margin-left:14px"></span></h2>
+      <p class="lede">Students join at this page's address with the room code above. <span id="t-count">0 connected.</span> Everything below updates live.</p>
+      <div class="dashgrid">
+        <div class="dashcard">
+          <h3>🏆 Live scoreboard <span class="cnt" id="t-board-cnt"></span></h3>
+          <div id="t-board"><div class="dash-empty">Scores appear as students play Name That Skill.</div></div>
+        </div>
+        <div class="dashcard">
+          <h3>✋ Question queue</h3>
+          <div id="t-hands"><div class="dash-empty">When a student taps "I have a question", their name lands here (with a chime).</div></div>
+        </div>
+        <div class="dashcard">
+          <h3>🕸 Class radar <span class="cnt" id="t-radar-cnt"></span></h3>
+          <div class="radar-wrap" id="t-radar"><div class="dash-empty">Anonymous class average — appears when students share their radar from the "My radar" tab.</div></div>
+        </div>
+        <div class="dashcard">
+          <h3>📊 Quick poll</h3>
+          <label class="cm-label">Question</label>
+          <input class="cm-field" id="poll-q" placeholder="e.g. Which skill is hardest to sell in an interview?">
+          <label class="cm-label">Options (comma-separated)</label>
+          <input class="cm-field" id="poll-opts" placeholder="Communication, Leadership, AI & data, Resilience">
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+            <button class="bigbtn" style="margin-top:0" id="poll-send">Send poll</button>
+            <button class="bigbtn ghost" style="margin-top:0" id="poll-close">Close poll</button>
+          </div>
+          <div id="poll-results" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<button class="handfab" id="handfab">✋ I have a question</button>
+<div class="handbanner" id="handbanner">
+  <div class="bighand">✋</div>
+  <h2 id="hb-title">Hold your screen up — or just wait</h2>
+  <p id="hb-sub">Your teacher gets pinged the moment you send this. The game is paused; nothing is lost.</p>
+  <textarea id="hb-q" placeholder="Type your question (optional)"></textarea>
+  <div class="row">
+    <button class="send" id="hb-send">Send to teacher</button>
+    <button class="cancel" id="hb-cancel">Never mind — back to it</button>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>About this tool.</b> Adapted from <em>Skills Expected from Graduate Students in Search of Employment in Academic and Non-Academic Settings</em> (Renee Polziehn, Faculty of Graduate Studies and Research, University of Alberta, rev. 2011) and its companion self-assessment worksheet. All ten original skill areas are preserved; language has been plain-ified and examples modernised.</p>
+    <p><b>2026 updates drawn from:</b> <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/3-skills-outlook/">World Economic Forum, Future of Jobs Report 2025 — Skills Outlook</a> · <a href="https://www.naceweb.org/research/reports/job-outlook/2026/">NACE Job Outlook 2026</a> · <a href="https://www.naceweb.org/about-us/press/2026/the-high-impact-skills-college-students-should-showcase-on-their-resumes">NACE: High-Impact Skills for Resumes (2026)</a>.</p>
+    <p>Ratings live only on this page while it's open — nothing is stored or transmitted. Screenshot or download your results to keep them.</p>
+  </div>
+</footer>
+
+<div class="modal-back" id="modal-back">
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+// ---------------- Skill data (all content from the 2011 framework, plain-ified; two 2026 additions) ----------------
+const SKILLS = [
+{
+  id: "comm", icon: "💬", isNew: false,
+  name: "Getting Your Ideas Across",
+  formal: "Communication & Interpersonal Skills",
+  short: "Communication",
+  tagline: "Explaining your work so people listen — and listening so people talk to you.",
+  plain: "You can explain what you do to anyone — a conference room of experts, a hiring manager, or your grandmother — and you can read the room while you do it.",
+  looksLike: [
+    "Explain your work clearly in writing, out loud, and visually — matched to whoever's in front of you",
+    "Switch modes as needed: listening, persuading, empathizing, being tactful when it counts",
+    "Notice body language and the things people don't say out loud",
+    "Take feedback well — from supervisors, peers, and people junior to you",
+    "Give feedback that actually helps, and respond thoughtfully to others",
+    "Handle team dynamics: build consensus, negotiate, work through conflict",
+    "Build and keep a real professional network, inside and beyond your institution"
+  ],
+  employerTerms: ["Communication skills", "Interpersonal skills", "Teamwork", "Digital collaboration"],
+  building: [
+    "Speaking: conference talks, poster sessions, your thesis defense, lab and committee meetings, asking sharp questions at seminars, presenting to industry or the public, community events",
+    "Writing: journal articles, grant and scholarship applications, progress reports, proposals, your thesis — plus emails, newsletters, and pieces for general readers",
+    "Wearing different hats: mentor, teacher, colleague, committee member — anywhere you both give and receive feedback",
+    "Digital: presenting well on video calls, collaborating in shared docs and team chat, sharing your work on LinkedIn or a personal site"
+  ],
+  growthTip: "Volunteer for the next lab-meeting presentation, or explain your research to a non-expert friend and ask them to repeat it back."
+},
+{
+  id: "think", icon: "🧩", isNew: false,
+  name: "Solving Problems Nobody's Solved",
+  formal: "Critical & Creative Thinking",
+  short: "Critical & creative thinking",
+  tagline: "The #1 skill employers name worldwide — and the core of what a thesis trains.",
+  plain: "You can take a messy, unfamiliar problem, break it down, question the obvious answer, and come up with something genuinely new.",
+  looksLike: [
+    "Pull information from everywhere — reading, observation, experience, conversation — and reason with it",
+    "Break down problems of every kind (disciplinary, professional, personal, social) and stay open to unexpected answers",
+    "Take smart risks; back your original ideas",
+    "Imagine new ideas, products, services, or practices that improve on what exists",
+    "Connect ideas across disciplines, judge which ideas matter in which contexts, and challenge 'the way it's always been done'"
+  ],
+  employerTerms: ["Analytical thinking", "Problem-solving", "Creativity", "Research skills"],
+  building: [
+    "Writing: your proposal and thesis, journal and patent submissions, coursework, scholarship applications",
+    "Research: collaborating across groups, developing theory, borrowing a method from another field, journal clubs, bringing a new technique into your group, spotting the future questions your thesis opens up",
+    "Teaching: every time you find a second way to explain something that didn't land the first time"
+  ],
+  growthTip: "Attend one seminar outside your field this month and write down a method or idea you could borrow."
+},
+{
+  id: "self", icon: "🧭", isNew: false,
+  name: "Managing Yourself",
+  formal: "Personal Effectiveness",
+  short: "Personal effectiveness",
+  tagline: "Knowing your strengths, juggling deadlines, and staying steady under pressure.",
+  plain: "You know what you're good at, you're honest about your gaps, and you can juggle competing deadlines without falling apart.",
+  looksLike: [
+    "Understand where your field has been, where it's going, and where you fit in it",
+    "Know your personal and intellectual strengths — for real, not just on paper",
+    "Rethink your plans and values as life hands you new information",
+    "Keep a workable work-life balance; deal with hard situations and hard people",
+    "Chart a flexible course toward goals that will actually satisfy you",
+    "Use time and stress management to handle several deadlines at once",
+    "Keep up with career opportunities and professional development on your own initiative"
+  ],
+  employerTerms: ["Planning & organization", "Attention to detail", "Work ethic", "Self-motivation"],
+  building: [
+    "Knowing your field: literature reviews, research and poster presentations",
+    "Tracking progress: annual committee meetings, a written research plan, updating your CV at least yearly and logging your wins",
+    "Juggling commitments: research + teaching + committees + volunteering + sport + family + a life"
+  ],
+  growthTip: "Update your CV this week and add a 'wins' file — one line every time something goes well."
+},
+{
+  id: "ethics", icon: "⚖️", isNew: false,
+  name: "Doing the Right Thing",
+  formal: "Integrity & Ethical Conduct",
+  short: "Integrity & ethics",
+  tagline: "Being the person whose work — and word — can be trusted.",
+  plain: "People can trust your data, your citations, and your handshake — even when the honest result isn't the one you hoped for.",
+  looksLike: [
+    "Know and follow the professional codes of your field — and respect those beyond it",
+    "Spot the gray areas: conflicts of interest, authorship, who gets credit for an idea",
+    "Report results with impartiality and rigor, even when they disappoint you",
+    "Weigh social and environmental impacts, across cultures and disciplines",
+    "Cite properly and credit others' intellectual property, every time",
+    "Handle competing obligations and genuine ethical dilemmas with care",
+    "Question whether the rules themselves are fair and equitable"
+  ],
+  employerTerms: ["Integrity", "Multicultural awareness", "Responsible AI use"],
+  building: [
+    "Certifications: research ethics training, animal-use training, human-subjects approvals",
+    "Credit: careful citations, references, copyright and IP acknowledgement",
+    "Being a role model: honoring research and teaching contracts, codes of conduct, human-rights awareness — and being transparent about how you use AI tools in your work",
+    "Teamwork: navigating shared credit and shared responsibility"
+  ],
+  growthTip: "Read your institution's AI-use and authorship guidelines — most students never have, and interviewers are starting to ask."
+},
+{
+  id: "teach", icon: "🎓", isNew: false,
+  name: "Helping Others Learn",
+  formal: "Teaching Competence",
+  short: "Teaching",
+  tagline: "In industry this is called training, onboarding, and 'making the team smarter.'",
+  plain: "You can take something complicated and get it into someone else's head — adapting on the fly when your first explanation doesn't land.",
+  looksLike: [
+    "Explain complex ideas from your field in all kinds of workplace contexts",
+    "Give clear, explicit instructions people can actually follow",
+    "Start from the outcome: decide what someone should learn before deciding how to teach it",
+    "Inspire, motivate, mentor, and develop other people",
+    "Adapt to different backgrounds, motivations, and ways of learning — systematically, not by accident"
+  ],
+  employerTerms: ["Communication", "Interpersonal skills", "Leadership", "Training & onboarding"],
+  building: [
+    "Teaching: TAing and demonstrating, sessional teaching, presenting to school students, mentoring and tutoring, teaching workshops, coaching in community organizations",
+    "Leading: running discussion groups, chairing meetings, organizing conferences"
+  ],
+  growthTip: "Offer to onboard the next new person in your lab — write the 'how we do things here' doc while you do it."
+},
+{
+  id: "civic", icon: "🌍", isNew: false,
+  name: "Making Your Work Matter",
+  formal: "Societal & Civic Responsibilities",
+  short: "Societal responsibility",
+  tagline: "Connecting what you do at your desk to the world outside it.",
+  plain: "You see your research as part of something bigger — and you take responsibility for what it does out in the world.",
+  looksLike: [
+    "Contribute to communities at every scale — local, national, global",
+    "Value citizenship and diversity; communicate across cultures in a professional way",
+    "Understand the national and international context your research lives in",
+    "Own your research's impact on other people, communities, and the environment — and accept the job of explaining it to the public"
+  ],
+  employerTerms: ["Leadership", "Management", "Social & environmental responsibility"],
+  building: [
+    "Getting the word out: working with your university's communications office, public workshops and talks, publishing in academic and non-academic venues",
+    "Showing up: serving as an expert resource for industry, government, and community organizations"
+  ],
+  growthTip: "Write a three-sentence answer to 'why should a taxpayer care about your research?' — then test it on someone."
+},
+{
+  id: "lead", icon: "🚀", isNew: false,
+  name: "Bringing Out the Best in Others",
+  formal: "Leadership",
+  short: "Leadership",
+  tagline: "Not a job title — a habit of making the people around you more effective.",
+  plain: "With or without authority, you help groups set direction, get unstuck, and give credit where it's due.",
+  looksLike: [
+    "Motivate, mentor, guide, and enable others — in the lab, in the field, in any organization",
+    "Combine communication, critical thinking, and problem-solving in the service of a group",
+    "Use your knowledge and credibility to guide, not to dominate",
+    "Set a vision, name problems and solutions, empower people, make teamwork actually work",
+    "Adapt to changing environments — and help others adapt too",
+    "Recognize and reward other people's contributions"
+  ],
+  employerTerms: ["Leadership", "Social influence", "Planning & organization", "Detail-oriented"],
+  building: [
+    "Supervising: mentoring undergrads and interns on projects, delegating research responsibility, chairing or serving on an executive",
+    "Driving research: setting the plan, solving problems, managing time and priorities",
+    "Group work: facilitating teams and committees — and writing down how you resolved conflicts (future interview gold)"
+  ],
+  growthTip: "Take one undergrad or new student under your wing this term — mentoring is the most CV-friendly leadership there is."
+},
+{
+  id: "manage", icon: "📋", isNew: false,
+  name: "Running the Project",
+  formal: "Research Management",
+  short: "Project management",
+  tagline: "A thesis is a multi-year project with a budget, stakeholders, and deadlines. You're the PM.",
+  plain: "You can keep a complicated, multi-year effort moving: money, people, timelines, and all the plates spinning at once.",
+  looksLike: [
+    "Organize the environment where new knowledge gets made — and made useful",
+    "Handle the trio: money, people, and projects",
+    "Juggle multiple projects with different goals, timelines, and stakeholders",
+    "Set milestones and priorities like a professional project manager",
+    "Plan and manage budgets, keep clean records, negotiate agreements",
+    "Report results properly to institutions, funders, government, or industry"
+  ],
+  employerTerms: ["Project management", "Flexibility & adaptability", "Multi-tasking", "Tech & data literacy"],
+  building: [
+    "Research: wrangling large amounts of information, reviewing your supervisor's grant budget, submitting your own grant, writing annual progress reports",
+    "Modern tooling: running your project in Notion/Trello/GitHub, reference managers, shared datasets",
+    "Balance: committees + research + teaching + a personal life",
+    "Community: building a professional network, finding mentors"
+  ],
+  growthTip: "Ask to see (or help draft) the budget on your group's next grant — budget literacy is rare and valued."
+},
+{
+  id: "translate", icon: "📣", isNew: false,
+  name: "Explaining It Without the Jargon",
+  formal: "Knowledge Mobilization & Translation",
+  short: "Knowledge translation",
+  tagline: "Research that nobody understands is research that nobody uses.",
+  plain: "You can turn what you discovered into something a non-specialist can understand, use, and act on.",
+  looksLike: [
+    "Translate research into plain language so non-specialists can actually use it",
+    "Package and share knowledge so others can find it and apply it",
+    "Understand the machinery: publication, IP protection (copyright, patents, trade secrets), technology transfer",
+    "Treat knowledge-sharing as part of the research cycle, not an afterthought",
+    "See how research connects to real decisions in your discipline",
+    "Build long-term partnerships between researchers and the people who use research"
+  ],
+  employerTerms: ["Communication", "Analytical & research skills", "Problem-solving", "Data storytelling"],
+  building: [
+    "Public reach: events for general audiences, government, or industry; articles in non-scientific outlets; naming the societal impact of your work",
+    "Campus resources: your university's innovation / tech-transfer office",
+    "Modern formats: a short explainer video, a thread, or a newsletter about your research",
+    "Reflection: writing a research philosophy"
+  ],
+  growthTip: "Write a 200-word plain-language summary of your latest result. If it still has jargon, trade it with a friend in another field and edit each other's."
+},
+{
+  id: "career", icon: "🧗", isNew: false,
+  name: "Owning Your Career",
+  formal: "Career Management",
+  short: "Career management",
+  tagline: "Nobody is coming to plan your career for you. Good news: you're qualified for the job.",
+  plain: "You treat your career like a project you run — with goals, options inside and outside academia, and a story you can tell about yourself.",
+  looksLike: [
+    "Take ownership of your career: set realistic goals and figure out how to get there",
+    "Commit to professional development as a lifelong habit",
+    "See how your research skills transfer — and the full range of careers inside and outside academia",
+    "Present your skills, qualities, and experience well: CVs, applications, interviews"
+  ],
+  employerTerms: ["Self-direction", "Growth mindset", "Professional presence"],
+  building: [
+    "The search: job applications, CV and resume writing, interviewing, networking, self-marketing",
+    "The habit: professional development workshops, goal setting, grant writing",
+    "2026 reality: keeping LinkedIn current, and writing your CV so both a human and an AI screening system can read it"
+  ],
+  growthTip: "Book one informational interview this month with someone whose job you're curious about — most people say yes."
+},
+{
+  id: "ai", icon: "🤖", isNew: true,
+  name: "Working With AI & Data",
+  formal: "AI & Digital Fluency — new for 2026",
+  short: "AI & digital fluency",
+  tagline: "The fastest-growing skill demand on Earth — and grad school is a great place to build it.",
+  plain: "You use AI and data tools to work faster — while staying the critical thinker who checks, questions, and takes responsibility for the output.",
+  looksLike: [
+    "Use AI tools to accelerate real work — literature reviews, coding, drafting, analysis — with your judgment in the loop",
+    "Know what AI can't do: verify facts, cite honestly, or take responsibility. That part stays yours",
+    "Work confidently with data: collect it, clean it, analyze it, visualize it",
+    "Pick up new software and platforms quickly instead of waiting to be trained",
+    "Understand the ethics: privacy, bias, academic integrity, and when to disclose AI use"
+  ],
+  employerTerms: ["AI literacy", "Data literacy", "Technological literacy", "Analytical / quantitative skills"],
+  building: [
+    "Daily research: analysis in Python, R, or spreadsheets; managing research data; making figures and dashboards",
+    "AI in practice: using AI assistants responsibly and disclosing it; testing where they help and where they mislead",
+    "Adaptability: every new instrument, platform, or lab system you've taught yourself",
+    "Guardrails: knowing and following your institution's AI guidelines"
+  ],
+  growthTip: "Pick one repetitive task in your research and try automating it — then write down what worked and what you had to fix. That's an interview story.",
+  whyNew: "Why it's new: the WEF Future of Jobs Report 2025 ranks AI & big data as the single fastest-growing skill employers will need through 2030, with technological literacy close behind."
+},
+{
+  id: "resil", icon: "🌱", isNew: true,
+  name: "Bouncing Back & Rolling With Change",
+  formal: "Resilience & Adaptability — new for 2026",
+  short: "Resilience & adaptability",
+  tagline: "Failed experiments, rejected papers, shifting fields — surviving them is a marketable skill.",
+  plain: "Setbacks slow you down but don't stop you — you adjust the plan, keep learning, and know when to push and when to rest.",
+  looksLike: [
+    "Keep going when experiments fail, papers get rejected, or funding falls through",
+    "Treat setbacks as information, not verdicts",
+    "Adjust your plans when the field, the market, or the world shifts under you",
+    "Stay curious — keep learning new methods and ideas for your whole career",
+    "Protect your energy: know when to push and when to recover"
+  ],
+  employerTerms: ["Resilience, flexibility & agility", "Curiosity & lifelong learning", "Motivation & self-awareness"],
+  building: [
+    "The revise-and-resubmit cycle: every reviewer 2 you've answered calmly",
+    "Pivots: redesigning a study mid-project when the data said no",
+    "New tricks: every method you learned because the project suddenly demanded it",
+    "Honestly: getting through grad school itself"
+  ],
+  growthTip: "Keep a 'setback log': what happened, what you changed, what came of it. In a year it becomes your best interview material.",
+  whyNew: "Why it's new: the WEF Future of Jobs Report 2025 ranks resilience, flexibility and agility as the #2 core skill employers want — right behind analytical thinking."
+}
+];
+
+const RUBRIC = [
+  "I don't have this skill yet",
+  "I can show it with lots of practice, or in only one situation",
+  "I can show it with moderate practice, or in a few situations",
+  "I can show it with some practice, or in many situations",
+  "I can show it with just a little practice, or in most situations",
+  "I can show it naturally, in any situation"
+];
+
+const ACTIVITY = [
+  { t: "Rate yourself", min: 7, body: `Solo. Work through the <b>Rate yourself</b> tab. Go with your gut — first instinct, honest number. Watch the radar build as you go.` },
+  { t: "Read your shape", min: 5, body: `Solo. Look at your radar on the <b>My radar</b> tab and pick <b>one strength</b> (a high point) and <b>one growth area</b> (a low point). Ask yourself: does the shape surprise you? Would your supervisor draw the same shape for you?` },
+  { t: "Translate one experience", min: 10, body: `Solo. Take one ordinary grad-school experience and rewrite it in employer language using the template below. No jargon allowed — pretend the reader has never set foot in a lab or archive.
+    <div class="extemplate"><span class="lab">Template</span><br>"I <b>[did what]</b>, which required <b>[skill in employer language]</b>. The result was <b>[outcome — a number if you can]</b>."</div>
+    <div class="extemplate"><span class="lab">Example</span><br><i>Grad-speak:</i> "I ran our weekly lab meetings." → <i>Employer-speak:</i> "I facilitated a weekly meeting of 12 researchers, setting the agenda and keeping discussion on time — which took planning, diplomacy, and the occasional gentle interruption. Meetings went from 90 chaotic minutes to a focused 45."</div>` },
+  { t: "Swap and guess", min: 8, body: `Pairs. Read your partner your translated line. Their job: <b>guess which of the 12 skills</b> you're demonstrating (there's often more than one — that's the point). Then give one piece of feedback: what would make it more convincing to a hiring manager? Switch roles.` },
+  { t: "Debrief", min: 5, body: `Whole class. Two quick questions:<ul><li>Which skill did most people rate lowest? (Show of hands down the list.) What could this program do to help build it?</li><li>Who heard a translation from their partner that they'd hire on the spot? Share it.</li></ul>` }
+];
+
+const FACIL_NOTES = `
+<p><b>Total time:</b> ~35 minutes. Runs fine at 10–100 students; you only need pairs and this page on their laptops or phones.</p>
+<p><b>Optional warm-up (5 min):</b> before Step 1, run <b>Name that skill</b> (tab 2) as a class — project it and have students shout answers, or let pairs race and compare scores. It teaches the twelve skill names through play, so nobody has to read the framework cold before rating themselves.</p>
+<p><b>Live class mode:</b> click <b>⬤ Class mode</b> (top right) → "Start a class" and project the 4-character room code; students click the same button and join with their name. You get a live game scoreboard (great during the warm-up), a ✋ question queue (students can pause and ping you without hand-waving), an anonymous class radar for the debrief (ask students to hit "Share with class" on their results tab), and quick polls. Connections are device-to-device; everyone needs internet. <i>Test it once on the classroom wifi before relying on it — if the network blocks it, everything else on this page still works.</i></p>
+<p><b>Before class:</b> share this file (email, LMS, or a link). It's a single HTML file that runs offline in any browser — no accounts, no installation. Nothing students enter is saved or sent anywhere, so tell them to screenshot or download their results at the end.</p>
+<p><b>Step 1 tip:</b> push students to answer fast — over-deliberation usually means they're rating the person they want to be. The rubric's "practice" framing helps: "could you do this next Tuesday if asked?"</p>
+<p><b>Step 3 tip:</b> the most common failure is staying abstract ("I improved my communication skills"). Push for a scene: who was in the room, what did you do, what changed. Numbers beat adjectives.</p>
+<p><b>Step 4 tip:</b> if the partner can't guess the skill, that's useful data — the translation isn't specific enough yet. Frame it as a game, not a test.</p>
+<p><b>If you have 60+ minutes:</b> add a round where pairs re-run Step 3 for their <i>growth</i> area — "what could you do this term so that next year you have a story for this one?" — and set one concrete commitment. The 'How to build it' tips in each skill card and in the results view give ready-made starting points.</p>
+<p><b>Assessment idea:</b> collect the translated lines (anonymously) and workshop the best three at the start of the next class.</p>
+`;
+</script>
+<script>
+// ---------------- State ----------------
+const ratings = {};            // id -> 0..5 (in memory only)
+const N = SKILLS.length;
+
+// ---------------- Tabs ----------------
+function showTab(name){
+  document.querySelectorAll("nav.tabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section.panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+  if (name === "results") renderResults();
+  window.scrollTo({top: document.querySelector("nav.tabs").offsetTop, behavior: "smooth"});
+}
+document.querySelectorAll("nav.tabs button[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+// ---------------- Explore cards ----------------
+const grid = document.getElementById("cardgrid");
+SKILLS.forEach(s => {
+  const el = document.createElement("div");
+  el.className = "skillcard";
+  el.dataset.id = s.id;
+  el.innerHTML = `<span class="icon">${s.icon}</span>${s.isNew ? '<span class="badge-new">NEW 2026</span>' : ''}
+    <h3>${s.name}</h3><div class="formal">a.k.a. ${s.formal}</div>
+    <div class="tag">${s.tagline}</div><div class="more">Open it — then tap what you've done →</div>
+    <div class="cardprog"></div>`;
+  el.addEventListener("click", () => openModal(s));
+  grid.appendChild(el);
+});
+
+// ---------------- Modal (with tap-to-claim checklists) ----------------
+const back = document.getElementById("modal-back"), modal = document.getElementById("modal");
+const checks = {};  // id -> Set of claimed bullet keys (in memory only)
+function claimedCount(s){ return (checks[s.id] || new Set()).size; }
+function bulletTotal(s){ return s.looksLike.length + s.building.length; }
+function suggestedRating(s){
+  const frac = claimedCount(s) / bulletTotal(s);
+  return Math.max(0, Math.min(5, Math.round(frac * 5)));
+}
+function openModal(s){
+  if (!checks[s.id]) checks[s.id] = new Set();
+  const mk = (arr, prefix) => arr.map((x, i) => {
+    const k = prefix + i;
+    return `<li class="ck ${checks[s.id].has(k) ? "done" : ""}" data-k="${k}">${x}</li>`;
+  }).join("");
+  modal.innerHTML = `
+    <button class="close" aria-label="Close">✕</button>
+    <span class="icon">${s.icon}</span>${s.isNew ? '<span class="badge-new">NEW 2026</span>' : ''}
+    <h3>${s.name}</h3><div class="formal">Formal name: ${s.formal}</div>
+    <div class="plainbox"><b>In plain terms:</b> ${s.plain}</div>
+    <h4>What it looks like</h4>
+    <div class="checkhint">Don't just read — tap every line you've actually done. Your total suggests a rating.</div>
+    <ul class="checklist">${mk(s.looksLike, "L")}</ul>
+    <h4>What employers call it on job postings</h4>
+    <div class="chips">${s.employerTerms.map(x => `<span class="chip">${x}</span>`).join("")}</div>
+    <h4>You're already building it when you…</h4>
+    <div class="checkhint">Same game — tap the ones that are true of you.</div>
+    <ul class="checklist">${mk(s.building, "B")}</ul>
+    <h4>One way to level it up</h4>
+    <ul><li>${s.growthTip}</li></ul>
+    ${s.whyNew ? `<div class="why-new">${s.whyNew}</div>` : ""}
+    <div class="suggestbar" id="suggestbar"></div>`;
+  const refreshSuggest = () => {
+    const c = claimedCount(s), t = bulletTotal(s), r = suggestedRating(s);
+    const bar = modal.querySelector("#suggestbar");
+    bar.innerHTML = c === 0
+      ? `<span>Claimed <b>0 of ${t}</b> so far — tap the lines above that are true of you.</span>`
+      : `<span>You claimed <b>${c} of ${t}</b> — that sounds like about a <b>${r} / 5</b>.</span>
+         <button id="use-suggest">Use ${r} as my rating →</button>`;
+    const useBtn = bar.querySelector("#use-suggest");
+    if (useBtn) useBtn.addEventListener("click", () => {
+      ratings[s.id] = r;
+      syncRateRow(s.id);
+      updateProgress(); drawRadar(liveRadar, true);
+      closeModal(); showTab("assess");
+    });
+  };
+  refreshSuggest();
+  modal.querySelectorAll("li.ck").forEach(li => li.addEventListener("click", () => {
+    const k = li.dataset.k;
+    checks[s.id].has(k) ? checks[s.id].delete(k) : checks[s.id].add(k);
+    li.classList.toggle("done");
+    refreshSuggest(); refreshCardProg(s.id);
+  }));
+  modal.querySelector(".close").addEventListener("click", closeModal);
+  back.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function refreshCardProg(id){
+  const s = SKILLS.find(x => x.id === id);
+  const el = document.querySelector(`.skillcard[data-id="${id}"] .cardprog`);
+  if (el) el.textContent = claimedCount(s) ? `✓ ${claimedCount(s)} of ${bulletTotal(s)} claimed` : "";
+}
+function syncRateRow(id){
+  const row = document.querySelector(`.raterow[data-id="${id}"]`);
+  if (!row) return;
+  row.querySelectorAll(".ratebtns button").forEach(b => b.classList.toggle("sel", +b.dataset.v === ratings[id]));
+}
+function closeModal(){ back.classList.remove("open"); document.body.style.overflow = ""; }
+back.addEventListener("click", e => { if (e.target === back) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+// ---------------- Rating rows ----------------
+const ratelist = document.getElementById("ratelist");
+SKILLS.forEach(s => {
+  const row = document.createElement("div");
+  row.className = "raterow";
+  row.dataset.id = s.id;
+  row.innerHTML = `<div class="rname"><span class="ricon">${s.icon}</span>${s.name}
+      <span class="rsub">${s.formal}</span></div>
+    <div class="ratebtns" role="radiogroup" aria-label="${s.name}">
+      ${[0,1,2,3,4,5].map(v => `<button data-v="${v}" title="${v} — ${RUBRIC[v]}" aria-label="${v} — ${RUBRIC[v]}">${v}</button>`).join("")}
+    </div>`;
+  row.querySelectorAll(".ratebtns button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ratings[s.id] = +btn.dataset.v;
+      row.querySelectorAll("button").forEach(b => b.classList.toggle("sel", b === btn));
+      updateProgress(); drawRadar(liveRadar, true);
+    });
+  });
+  ratelist.appendChild(row);
+});
+
+function ratedCount(){ return Object.keys(ratings).length; }
+function updateProgress(){
+  const c = ratedCount();
+  document.getElementById("prog-text").textContent = `${c} of ${N} rated`;
+  document.getElementById("prog-fill").style.width = (c / N * 100) + "%";
+  document.getElementById("see-results").disabled = c < N;
+}
+document.getElementById("see-results").addEventListener("click", () => showTab("results"));
+
+// ---------------- Radar chart (SVG, no libraries) ----------------
+function polar(cx, cy, r, i, n){
+  const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+// Wrap a label into <=2 lines
+function wrapLabel(txt, max){
+  const words = txt.split(" ");
+  if (txt.length <= max) return [txt];
+  let l1 = "", l2 = "";
+  for (const w of words){ if ((l1 + " " + w).trim().length <= max || !l1) l1 = (l1 + " " + w).trim(); else l2 = (l2 + " " + w).trim(); }
+  return l2 ? [l1, l2] : [l1];
+}
+function drawRadar(container, compact, dataMap){
+  if (!container) return;
+  const D = dataMap || ratings;
+  const dCount = Object.keys(D).length;
+  const W = 570, H = 520, cx = W/2, cy = H/2 + 4;
+  const R = compact ? 158 : 168;
+  let svg = `<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Radar chart of self-rated skills, 0 to 5">`;
+  // rings
+  for (let ring = 1; ring <= 5; ring++){
+    const pts = SKILLS.map((_, i) => polar(cx, cy, R * ring / 5, i, N).map(v => v.toFixed(1)).join(",")).join(" ");
+    svg += `<polygon points="${pts}" fill="none" stroke="var(--grid)" stroke-width="1"/>`;
+    svg += `<text x="${cx + 6}" y="${cy - R * ring / 5 + 4}" font-size="10.5" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${ring}</text>`;
+  }
+  // spokes + labels
+  SKILLS.forEach((s, i) => {
+    const [x, y] = polar(cx, cy, R, i, N);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    const [lx, ly] = polar(cx, cy, R + 26, i, N);
+    const anchor = Math.abs(lx - cx) < 12 ? "middle" : (lx > cx ? "start" : "end");
+    const lines = wrapLabel(s.short, 14);
+    const y0 = ly - (lines.length - 1) * 6 + 3;
+    lines.forEach((ln, k) => {
+      svg += `<text x="${lx.toFixed(1)}" y="${(y0 + k * 12).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="var(--ink-2)">${ln}</text>`;
+    });
+  });
+  // data polygon
+  const have = dCount > 0;
+  if (have){
+    const pts = SKILLS.map((s, i) => {
+      const v = D[s.id] ?? 0;
+      return polar(cx, cy, R * v / 5, i, N);
+    });
+    const ptStr = pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
+    svg += `<polygon points="${ptStr}" fill="var(--radar-fill)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+    pts.forEach((p, i) => {
+      const s = SKILLS[i];
+      const rated = D[s.id] !== undefined;
+      svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${rated ? 4.5 : 0}" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
+      // invisible fat hit target for hover
+      svg += `<circle class="hit" data-i="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="14" fill="transparent" style="cursor:pointer"/>`;
+    });
+  }
+  svg += `</svg><div class="radar-tip"></div>`;
+  container.innerHTML = svg;
+  // tooltip wiring
+  const tip = container.querySelector(".radar-tip");
+  container.querySelectorAll(".hit").forEach(h => {
+    h.addEventListener("mousemove", e => {
+      const s = SKILLS[+h.dataset.i], v = D[s.id];
+      const vTxt = Number.isInteger(v) ? `${v} / 5 — ${RUBRIC[v]}` : `${(+v).toFixed(1)} / 5 (class average)`;
+      tip.innerHTML = `<b>${s.name}</b><br>${vTxt}`;
+      const box = container.getBoundingClientRect();
+      tip.style.left = Math.min(e.clientX - box.left + 14, box.width - 200) + "px";
+      tip.style.top = (e.clientY - box.top + 14) + "px";
+      tip.style.opacity = 1;
+    });
+    h.addEventListener("mouseleave", () => tip.style.opacity = 0);
+    h.addEventListener("click", () => openModal(SKILLS[+h.dataset.i]));
+  });
+}
+const liveRadar = document.getElementById("radar-live");
+drawRadar(liveRadar, true);
+
+// ---------------- Name-that-skill game ----------------
+const QUIZ = [
+  { s: "Your experiment failed three weeks in a row. You logged what you'd ruled out, changed the design, and had it working by the end of the month.", a: ["resil", "think"], x: "Setbacks treated as information, not verdicts — with a documented pivot. Employers call this resilience, and the log is what makes it a story you can tell." },
+  { s: "You explained your thesis to your uncle at Thanksgiving — and he understood it well enough to ask a good follow-up question.", a: ["translate", "comm"], x: "Turning research into plain language a non-specialist can use is knowledge translation. The follow-up question is proof it landed." },
+  { s: "You noticed two lab mates quietly fuming at each other and got them talking before it derailed the group meeting.", a: ["comm", "lead"], x: "Reading the room, then conflict management — interpersonal skills employers explicitly screen for." },
+  { s: "You found a paper in a completely different field and realized its method could crack your problem.", a: ["think"], x: "Connecting ideas across disciplines is the heart of critical & creative thinking — the #1 skill employers name worldwide." },
+  { s: "You wrote a script that cleaned three months of messy data in one afternoon — then spot-checked its output by hand.", a: ["ai", "think"], x: "Using tools to work faster while keeping your judgment in the loop. That second half — the checking — is what employers mean by AI & data fluency." },
+  { s: "A first-year was drowning. You met with them weekly, and by spring they were presenting at lab meeting.", a: ["lead", "teach"], x: "Mentoring counts double: it's teaching competence and the most CV-friendly form of leadership." },
+  { s: "Your supervisor was away, so you ran the lab meeting — set the agenda, kept it moving, done in 45 minutes.", a: ["lead", "comm"], x: "Stepping up without a title, setting direction, facilitating a group: leadership in exactly the form interviewers ask about." },
+  { s: "You realized a co-author had left a student off the paper, and pushed to add them before submission.", a: ["ethics"], x: "Authorship and credit are classic ethical gray areas. Handling one well shows integrity — the trait employers say they can't train into people." },
+  { s: "In one week you hit a conference deadline, graded 60 exams, and sat a committee meeting — and nothing slipped.", a: ["self", "manage"], x: "Juggling conflicting deadlines with time and stress management: personal effectiveness. On a job posting it reads 'planning & organization.'" },
+  { s: "You mapped your entire final year: milestones, backup plans, and what happens if the funding falls through.", a: ["manage", "self"], x: "Milestones, contingencies, stakeholders — that's project management. A thesis is a multi-year project and you're the PM." },
+  { s: "You gave a three-minute talk on your research with one slide and zero jargon — and won the audience vote.", a: ["translate", "comm"], x: "Compressing years of work into plain language that moves a general audience: knowledge translation at competition level." },
+  { s: "You looked up where alumni of your program actually work now, then emailed two of them to ask for coffee chats.", a: ["career"], x: "Career management: treating your career like a project you run. Informational interviews are its highest-value move." },
+  { s: "The analysis platform your lab used got discontinued, so you taught yourself the replacement over a weekend.", a: ["ai", "resil"], x: "Learning new tools without waiting to be trained — digital fluency plus adaptability, two of the fastest-growing skill demands to 2030." },
+  { s: "Before launching your survey, you flagged that the consent form was confusing and rewrote it in plainer language.", a: ["ethics", "translate"], x: "Research ethics in action — protecting participants — delivered through plain-language skills. Two birds, one consent form." },
+  { s: "You volunteered to talk about your research at a local high school.", a: ["civic", "teach"], x: "Explaining your work to the community is societal responsibility — and every adapted explanation is teaching practice." },
+  { s: "For your tutorial, you wrote down what students should be able to do by the end — then designed the session backwards from that.", a: ["teach"], x: "Starting from learning outcomes before picking content is the core of teaching competence (and of good corporate training design)." }
+];
+const gameArea = document.getElementById("game-area");
+let gOrder = [], gIdx = 0, gScore = 0, gStreak = 0, gBest = 0, gMissed = {};
+function shuffle(arr){ const a = [...arr]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startGame(){
+  gOrder = shuffle(QUIZ); gIdx = 0; gScore = 0; gStreak = 0; gBest = 0; gMissed = {};
+  renderQ();
+}
+function skillName(id){ const s = SKILLS.find(x => x.id === id); return `${s.icon} ${s.name}`; }
+function renderQ(){
+  if (gIdx >= gOrder.length) return renderGameOver();
+  const q = gOrder[gIdx];
+  const distractors = shuffle(SKILLS.filter(s => !q.a.includes(s.id))).slice(0, 3).map(s => s.id);
+  const opts = shuffle([q.a[0], ...distractors]);
+  gameArea.innerHTML = `
+    <div class="gamewrap">
+      <div class="scorebar">
+        <span class="pill">Question ${gIdx + 1} / ${gOrder.length}</span>
+        <span class="pill">Score ${gScore}</span>
+        <span class="pill streak">${gStreak >= 2 ? "🔥 streak " + gStreak : "streak " + gStreak}</span>
+      </div>
+      <div class="qcard">
+        <div class="qnum">Which skill is this?</div>
+        <div class="scenario">${q.s}</div>
+        <div class="opts">${opts.map(id => `<button data-id="${id}">${skillName(id)}</button>`).join("")}</div>
+        <div class="qfeedback" id="qfb"></div>
+        <button class="bigbtn qnext" id="qnext" style="display:none">Next →</button>
+      </div>
+    </div>`;
+  gameArea.querySelectorAll(".opts button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pick = btn.dataset.id, ok = q.a.includes(pick);
+      gameArea.querySelectorAll(".opts button").forEach(b => {
+        b.disabled = true;
+        if (q.a.includes(b.dataset.id)) b.classList.add("right");
+        else if (b === btn) b.classList.add("wrong");
+        else b.classList.add("dim");
+      });
+      if (ok){ gScore++; gStreak++; gBest = Math.max(gBest, gStreak); }
+      else { gStreak = 0; q.a.forEach(id => gMissed[id] = (gMissed[id] || 0) + 1); }
+      netScore();
+      const also = q.a.length > 1 ? `<div style="margin-top:6px">Also counts: ${q.a.slice(1).map(skillName).join(", ")}</div>` : "";
+      const fb = gameArea.querySelector("#qfb");
+      fb.innerHTML = `<span class="verdict ${ok ? "ok" : "no"}">${ok ? ["Nailed it.", "Exactly.", "That's the one.", "Sharp eye."][gIdx % 4] : "Not quite — it's " + skillName(q.a[0]) + "."}</span>
+        <div style="margin-top:6px">${q.x}</div>${also}`;
+      fb.classList.add("show");
+      gameArea.querySelector("#qnext").style.display = "inline-block";
+    });
+  });
+  gameArea.querySelector("#qnext").addEventListener("click", () => { gIdx++; renderQ(); });
+}
+function renderGameOver(){
+  const missedIds = Object.keys(gMissed).sort((a, b) => gMissed[b] - gMissed[a]).slice(0, 3);
+  const verdict = gScore >= 14 ? "You already speak fluent employer. Time to prove it —"
+    : gScore >= 10 ? "Solid — you can spot most of your own skills in the wild."
+    : "Perfect — now you know exactly which skills hide from you. That's what the next step is for.";
+  gameArea.innerHTML = `
+    <div class="gamewrap"><div class="qcard gameover">
+      <div class="bigscore">${gScore} / ${gOrder.length}</div>
+      <p>Best streak: ${gBest} 🔥</p>
+      <p>${verdict}</p>
+      ${missedIds.length ? `<p style="font-size:0.88rem">Worth a second look: ${missedIds.map(skillName).join(" · ")} — open them in the Explore tab.</p>` : ""}
+      <button class="bigbtn" id="g-rate">Rate yourself for real →</button>
+      <button class="bigbtn ghost" id="g-again">Play again</button>
+    </div></div>`;
+  gameArea.querySelector("#g-rate").addEventListener("click", () => showTab("assess"));
+  gameArea.querySelector("#g-again").addEventListener("click", startGame);
+}
+startGame();
+
+// ---------------- Results ----------------
+function renderResults(){
+  const body = document.getElementById("results-body");
+  const lede = document.getElementById("results-lede");
+  const c = ratedCount();
+  if (c === 0){
+    lede.textContent = "Rate the twelve skills first, then come back — your radar and personalised suggestions will appear here.";
+    body.innerHTML = `<div class="empty-note">Nothing to show yet. Head to the “Rate yourself” tab.</div>`;
+    return;
+  }
+  lede.textContent = c < N
+    ? `You've rated ${c} of ${N} so far — here's your radar in progress. Finish the rest for the full picture.`
+    : "Here's your shape. High points are your evidence bank for applications; low points are your to-do list — each comes with a first step.";
+  const sorted = SKILLS.filter(s => ratings[s.id] !== undefined)
+                       .sort((a, b) => ratings[b.id] - ratings[a.id]);
+  const strengths = sorted.slice(0, 3);
+  const growth = sorted.slice(-3).reverse();
+  const avg = (sorted.reduce((t, s) => t + ratings[s.id], 0) / sorted.length).toFixed(1);
+  body.innerHTML = `
+    <div class="results-layout">
+      <div class="rescard">
+        <h3>Skill radar — average ${avg} / 5</h3>
+        <div class="radar-wrap" id="radar-final"></div>
+        <button class="bigbtn ghost" id="dl-btn">Download my results (.txt)</button>
+        <button class="bigbtn ghost" onclick="window.print()">Print</button>
+        <button class="bigbtn ghost" id="share-radar" style="display:none">Share with class (anonymous)</button>
+      </div>
+      <div>
+        <div class="rescard" style="margin-bottom:16px">
+          <h3>💪 Lead with these (your evidence bank)</h3>
+          ${strengths.map(s => `<div class="strengthline up"><span class="v">${ratings[s.id]}</span><span>${s.icon} <b>${s.name}</b> — employers call it: ${s.employerTerms.slice(0,2).join(", ")}</span></div>`).join("")}
+        </div>
+        <div class="rescard">
+          <h3>🌱 Work on these (with a first step each)</h3>
+          ${growth.map(s => `
+            <div class="strengthline down"><span class="v">${ratings[s.id]}</span><span>${s.icon} <b>${s.name}</b></span></div>
+            <div class="growthtip"><b>Try this:</b> ${s.growthTip}</div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  drawRadar(document.getElementById("radar-final"), false);
+  document.getElementById("dl-btn").addEventListener("click", downloadResults);
+  const shareBtn = document.getElementById("share-radar");
+  if (net.mode === "student" && net.connected && c === N){
+    shareBtn.style.display = "inline-block";
+    shareBtn.addEventListener("click", () => {
+      netSend({t: "radar", ratings: {...ratings}});
+      shareBtn.textContent = "Shared ✓";
+      shareBtn.disabled = true;
+    });
+  }
+}
+function downloadResults(){
+  const lines = ["MY GRADUATE SKILLS SELF-ASSESSMENT", "(0 = don't have it yet … 5 = natural in any situation)", ""];
+  SKILLS.forEach(s => lines.push(`${String(ratings[s.id] ?? "-").padStart(2)}  ${s.name}  (${s.formal})`));
+  const sorted = SKILLS.filter(s => ratings[s.id] !== undefined).sort((a,b) => ratings[b.id]-ratings[a.id]);
+  if (sorted.length){
+    lines.push("", "LEAD WITH: " + sorted.slice(0,3).map(s => s.name).join(" · "));
+    lines.push("WORK ON:  " + sorted.slice(-3).reverse().map(s => s.name).join(" · "));
+    sorted.slice(-3).forEach(s => lines.push(`  → ${s.name}: ${s.growthTip}`));
+  }
+  const blob = new Blob([lines.join("\n")], {type: "text/plain"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "my-grad-skills-assessment.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ---------------- Activity ----------------
+const stepsEl = document.getElementById("activity-steps");
+ACTIVITY.forEach((st, i) => {
+  const el = document.createElement("div");
+  el.className = "stepcard";
+  el.innerHTML = `
+    <div class="stephead">
+      <div class="stepnum">${i + 1}</div>
+      <h3>${st.t}</h3>
+      <span class="steptime">${st.min} min</span>
+      <button class="timerbtn" data-min="${st.min}">▶ start timer</button>
+    </div>
+    <div class="stepbody">${st.body}</div>`;
+  stepsEl.appendChild(el);
+});
+document.getElementById("facil-notes").innerHTML = FACIL_NOTES;
+
+// timers
+document.querySelectorAll(".timerbtn").forEach(btn => {
+  let iv = null, remain = 0;
+  btn.addEventListener("click", () => {
+    if (iv){ clearInterval(iv); iv = null; btn.classList.remove("running"); btn.textContent = "▶ start timer"; return; }
+    remain = +btn.dataset.min * 60;
+    btn.classList.add("running");
+    const tick = () => {
+      const m = Math.floor(remain / 60), s = remain % 60;
+      btn.textContent = `⏸ ${m}:${String(s).padStart(2, "0")}`;
+      if (remain-- <= 0){
+        clearInterval(iv); iv = null;
+        btn.classList.remove("running");
+        btn.textContent = "✔ time!";
+      }
+    };
+    tick();
+    iv = setInterval(tick, 1000);
+  });
+});
+
+// ================= CLASS MODE (live scoreboard, hands, class radar, polls) =================
+// Peer-to-peer over WebRTC: the teacher's browser is the hub; students join with a room code.
+// Requires internet for the initial handshake (free public PeerJS broker). No accounts, no data stored.
+const net = {
+  mode: null, peer: null, connected: false, code: null, name: "",
+  conns: new Map(),          // teacher: peerId -> conn
+  teacherConn: null,         // student: conn to teacher
+  students: new Map(),       // teacher: name -> {score, streak, answered}
+  hands: [],                 // teacher: [{name, q, at}]
+  radars: new Map(),         // teacher: peerId -> ratings
+  poll: null                 // teacher: {q, opts, counts[], voters:Set}
+};
+const CODE_CHARS = "BCDFGHJKMNPQRSTVWXYZ23456789";
+const makeCode = () => Array.from({length: 4}, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+const hubId = code => "gradskills26-" + code.toUpperCase();
+function netSend(msg){ try { if (net.teacherConn && net.connected) net.teacherConn.send(msg); } catch(e){} }
+function netBroadcast(msg){ net.conns.forEach(c => { try { c.send(msg); } catch(e){} }); }
+function netScore(){ if (net.mode === "student") netSend({t: "score", name: net.name, score: gScore, streak: gStreak, answered: gIdx + 1}); }
+function chime(){
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1320].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.connect(g); g.connect(a.destination); o.frequency.value = f;
+      const t0 = a.currentTime + i * 0.12;
+      g.gain.setValueAtTime(0.18, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.4);
+      o.start(t0); o.stop(t0 + 0.45);
+    });
+  } catch(e){}
+}
+
+// ---------- Class-mode dialog ----------
+const classBtn = document.getElementById("class-btn");
+classBtn.addEventListener("click", openClassModal);
+function openClassModal(){
+  let html = `<button class="close" aria-label="Close">✕</button>`;
+  if (net.mode === "teacher"){
+    html += `<h3>Class is live</h3>
+      <p style="margin-top:10px">Room code: <span class="roomcode" style="font-size:2rem">${net.code}</span></p>
+      <p style="color:var(--ink-2); font-size:0.9rem; margin-top:8px">${net.conns.size} student(s) connected. The Dashboard tab is in the top bar.</p>
+      <button class="bigbtn" id="cm-goto">Open dashboard</button>`;
+  } else if (net.mode === "student"){
+    html += `<h3>${net.connected ? "You're in! ✓" : "Reconnecting…"}</h3>
+      <p style="color:var(--ink-2); font-size:0.9rem; margin-top:8px">Joined as <b>${net.name}</b>. Your game scores reach the class scoreboard automatically, and the ✋ button (bottom right) pings your teacher any time.</p>`;
+  } else {
+    html += `<h3>Class mode</h3>
+      <h4 style="margin-top:18px">I'm a student — join my class</h4>
+      <label class="cm-label">Your name (for the scoreboard)</label>
+      <input class="cm-field" id="cm-name" maxlength="24" placeholder="e.g. Priya">
+      <label class="cm-label">Room code from your teacher</label>
+      <input class="cm-field" id="cm-code" maxlength="4" placeholder="e.g. KRTX" style="text-transform:uppercase; letter-spacing:0.3em; font-weight:700">
+      <button class="bigbtn" id="cm-join">Join class</button>
+      <div id="cm-status" style="margin-top:10px; font-size:0.85rem; color:var(--muted)"></div>
+      <h4 style="margin-top:26px">I'm the teacher</h4>
+      <p style="font-size:0.88rem; color:var(--ink-2)">Start a room, project the code, and get a live scoreboard, question queue, class radar, and quick polls.</p>
+      <button class="bigbtn ghost" id="cm-start">Start a class</button>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:14px">Connections are device-to-device (WebRTC) — nothing is stored on any server. Everyone needs internet; on locked-down campus wifi, test once before class.</p>`;
+  }
+  modal.innerHTML = html;
+  modal.querySelector(".close").addEventListener("click", closeModal);
+  const goto = modal.querySelector("#cm-goto");
+  if (goto) goto.addEventListener("click", () => { closeModal(); showTab("teacher"); });
+  const join = modal.querySelector("#cm-join");
+  if (join) join.addEventListener("click", () => {
+    const name = modal.querySelector("#cm-name").value.trim();
+    const code = modal.querySelector("#cm-code").value.trim().toUpperCase();
+    const status = modal.querySelector("#cm-status");
+    if (!name || code.length !== 4){ status.textContent = "Enter your name and the 4-character room code."; return; }
+    if (typeof Peer === "undefined"){ status.textContent = "Can't reach the connection service — check your internet."; return; }
+    status.textContent = "Connecting…";
+    joinClass(name, code, status);
+  });
+  const start = modal.querySelector("#cm-start");
+  if (start) start.addEventListener("click", () => {
+    if (typeof Peer === "undefined"){ modal.querySelector("#cm-status").textContent = "Can't reach the connection service — check your internet."; return; }
+    startTeacher();
+  });
+  back.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+// ---------- Teacher ----------
+function startTeacher(attempt){
+  net.code = makeCode();
+  const p = new Peer(hubId(net.code));
+  p.on("open", () => {
+    net.mode = "teacher"; net.peer = p;
+    classBtn.classList.add("live"); classBtn.textContent = "Class live · " + net.code;
+    if (!document.querySelector('nav.tabs button[data-tab="teacher"]')){
+      const b = document.createElement("button");
+      b.dataset.tab = "teacher"; b.innerHTML = `<span class="n">★</span>Dashboard`;
+      b.addEventListener("click", () => showTab("teacher"));
+      document.querySelector("nav.tabs .wrap").insertBefore(b, classBtn);
+    }
+    document.getElementById("t-room").textContent = net.code;
+    closeModal(); showTab("teacher"); renderTeacher();
+  });
+  p.on("connection", c => {
+    c.on("open", () => { net.conns.set(c.peer, c); renderTeacher(); });
+    c.on("data", d => onTeacherData(c, d));
+    c.on("close", () => { net.conns.delete(c.peer); renderTeacher(); });
+  });
+  p.on("error", e => {
+    if (e.type === "unavailable-id" && (attempt || 0) < 5){ p.destroy(); startTeacher((attempt || 0) + 1); }
+    else if (!net.mode) alertModal("Couldn't start a room (" + e.type + "). Check your internet connection and try again.");
+  });
+}
+function alertModal(msg){
+  modal.innerHTML = `<button class="close">✕</button><h3>Hmm.</h3><p style="margin-top:12px; color:var(--ink-2)">${msg}</p>`;
+  modal.querySelector(".close").addEventListener("click", closeModal);
+  back.classList.add("open");
+}
+function onTeacherData(c, d){
+  if (!d || typeof d !== "object") return;
+  if (d.t === "hello"){ c._name = String(d.name).slice(0, 24); if (!net.students.has(c._name)) net.students.set(c._name, {score: 0, streak: 0, answered: 0}); }
+  if (d.t === "score"){ net.students.set(String(d.name).slice(0, 24), {score: +d.score || 0, streak: +d.streak || 0, answered: +d.answered || 0}); }
+  if (d.t === "hand"){ net.hands.push({name: String(d.name).slice(0, 24), q: String(d.q || "").slice(0, 200), at: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}); chime(); }
+  if (d.t === "hand-clear"){ net.hands = net.hands.filter(h => h.name !== d.name); }
+  if (d.t === "radar" && d.ratings){ net.radars.set(c.peer, d.ratings); }
+  if (d.t === "poll-answer" && net.poll && d.pollId === net.poll.id && !net.poll.voters.has(c.peer)){
+    net.poll.voters.add(c.peer);
+    if (net.poll.counts[d.choice] !== undefined) net.poll.counts[d.choice]++;
+  }
+  renderTeacher();
+}
+function renderTeacher(){
+  if (net.mode !== "teacher") return;
+  document.getElementById("t-count").textContent = net.conns.size + " connected.";
+  // scoreboard
+  const rows = [...net.students.entries()].sort((a, b) => b[1].score - a[1].score || b[1].streak - a[1].streak);
+  document.getElementById("t-board-cnt").textContent = rows.length ? `(${rows.length} playing)` : "";
+  document.getElementById("t-board").innerHTML = rows.length
+    ? `<table class="board"><tr><th>#</th><th>Name</th><th>Score</th><th>Streak</th><th>Answered</th></tr>
+       ${rows.map(([n, s], i) => `<tr><td>${["🥇","🥈","🥉"][i] || i + 1}</td><td>${esc(n)}</td><td>${s.score}</td><td>${s.streak >= 2 ? "🔥" + s.streak : s.streak}</td><td>${s.answered}/16</td></tr>`).join("")}</table>`
+    : `<div class="dash-empty">Scores appear as students play Name That Skill.</div>`;
+  // hands
+  document.getElementById("t-hands").innerHTML = net.hands.length
+    ? net.hands.map((h, i) => `<div class="handitem">✋ <b>${esc(h.name)}</b> <span class="q">${h.q ? "“" + esc(h.q) + "”" : ""} · ${h.at}</span><button data-i="${i}">Answered ✓</button></div>`).join("")
+    : `<div class="dash-empty">When a student taps "I have a question", their name lands here (with a chime).</div>`;
+  document.querySelectorAll("#t-hands button").forEach(b => b.addEventListener("click", () => { net.hands.splice(+b.dataset.i, 1); renderTeacher(); }));
+  // class radar
+  const rs = [...net.radars.values()];
+  document.getElementById("t-radar-cnt").textContent = rs.length ? `(${rs.length} shared)` : "";
+  if (rs.length){
+    const agg = {};
+    SKILLS.forEach(s => {
+      const vals = rs.map(r => r[s.id]).filter(v => v !== undefined);
+      if (vals.length) agg[s.id] = vals.reduce((a, b) => a + b, 0) / vals.length;
+    });
+    drawRadar(document.getElementById("t-radar"), false, agg);
+  }
+  // poll results
+  const pr = document.getElementById("poll-results");
+  if (net.poll){
+    const total = net.poll.counts.reduce((a, b) => a + b, 0) || 1;
+    pr.innerHTML = `<div style="font-weight:600; font-size:0.9rem; margin-bottom:6px">${esc(net.poll.q)} ${net.poll.closed ? "(closed)" : "· live"}</div>` +
+      net.poll.opts.map((o, i) => `<div class="pollbar"><div class="plabel"><span>${esc(o)}</span><span>${net.poll.counts[i]}</span></div>
+        <div class="ptrack"><div class="pfill" style="width:${net.poll.counts[i] / total * 100}%"></div></div></div>`).join("");
+  }
+}
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+document.getElementById("poll-send").addEventListener("click", () => {
+  const q = document.getElementById("poll-q").value.trim();
+  const opts = document.getElementById("poll-opts").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 6);
+  if (!q || opts.length < 2) return;
+  net.poll = {id: "p" + Math.floor(Math.random() * 1e9), q, opts, counts: opts.map(() => 0), voters: new Set(), closed: false};
+  netBroadcast({t: "poll", pollId: net.poll.id, q, opts});
+  renderTeacher();
+});
+document.getElementById("poll-close").addEventListener("click", () => {
+  if (!net.poll) return;
+  net.poll.closed = true;
+  netBroadcast({t: "poll-close", pollId: net.poll.id});
+  renderTeacher();
+});
+
+// ---------- Student ----------
+function joinClass(name, code, statusEl){
+  const p = new Peer();
+  let settled = false;
+  p.on("open", () => {
+    const c = p.connect(hubId(code), {reliable: true});
+    const timeout = setTimeout(() => { if (!settled){ settled = true; statusEl.textContent = "Couldn't find that room. Check the code (and that your teacher's room is open)."; p.destroy(); } }, 8000);
+    c.on("open", () => {
+      settled = true; clearTimeout(timeout);
+      net.mode = "student"; net.peer = p; net.teacherConn = c; net.connected = true; net.name = name; net.code = code;
+      c.send({t: "hello", name});
+      classBtn.classList.add("live"); classBtn.textContent = "In class · " + code;
+      document.getElementById("handfab").classList.add("show");
+      closeModal();
+    });
+    c.on("data", onStudentData);
+    c.on("close", () => { net.connected = false; classBtn.textContent = "Reconnecting…"; });
+  });
+  p.on("error", e => { if (!settled){ settled = true; statusEl.textContent = "Connection failed (" + e.type + "). Check the code and your internet."; } });
+}
+function onStudentData(d){
+  if (!d || typeof d !== "object") return;
+  if (d.t === "poll"){
+    modal.innerHTML = `<button class="close">✕</button><h3>📊 Quick poll</h3>
+      <p style="margin:12px 0 6px; font-weight:600">${esc(d.q)}</p>
+      <div class="opts" style="grid-template-columns:1fr">${d.opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+    modal.querySelector(".close").addEventListener("click", closeModal);
+    modal.querySelectorAll(".opts button").forEach(b => b.addEventListener("click", () => {
+      netSend({t: "poll-answer", pollId: d.pollId, choice: +b.dataset.i, name: net.name});
+      modal.querySelectorAll(".opts button").forEach(x => { x.disabled = true; x.classList.add(x === b ? "right" : "dim"); });
+      setTimeout(closeModal, 700);
+    }));
+    back.classList.add("open");
+  }
+  if (d.t === "poll-close") closeModal();
+}
+
+// ---------- Raise hand ----------
+const handfab = document.getElementById("handfab"), handbanner = document.getElementById("handbanner");
+handfab.addEventListener("click", () => {
+  document.getElementById("hb-q").value = "";
+  document.getElementById("hb-title").textContent = net.connected ? "Ping your teacher" : "Hold your screen up";
+  document.getElementById("hb-sub").textContent = net.connected
+    ? "Your teacher gets pinged the moment you send this. The game is paused; nothing is lost."
+    : "You're not connected to a class right now, but this bright screen works as a raised hand.";
+  document.getElementById("hb-send").style.display = net.connected ? "inline-block" : "none";
+  handbanner.classList.add("show");
+});
+document.getElementById("hb-send").addEventListener("click", () => {
+  netSend({t: "hand", name: net.name, q: document.getElementById("hb-q").value.trim()});
+  document.getElementById("hb-title").textContent = "Sent ✋ — teacher's been pinged";
+  document.getElementById("hb-sub").textContent = "Sit tight (or keep your hand up for style points). Tap below when you're sorted.";
+  document.getElementById("hb-send").style.display = "none";
+  document.getElementById("hb-cancel").textContent = "All sorted — back to it";
+});
+document.getElementById("hb-cancel").addEventListener("click", () => {
+  netSend({t: "hand-clear", name: net.name});
+  handbanner.classList.remove("show");
+  document.getElementById("hb-cancel").textContent = "Never mind — back to it";
+});
+
+updateProgress();
+</script>
+</body>
+</html>
